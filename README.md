@@ -21,4 +21,15 @@ BorderP45 is a Kenya-based digital storefront and support platform operated by M
 
 ## Payments
 
-Checkout integrations are powered by Paystack. A test public key is used until a production public key is configured; secrets must remain server-side.
+Checkout is designed for a Cloudflare Worker in `worker/src/index.js`. The browser never receives the Paystack secret key and cannot choose the final amount.
+
+Configure the Worker:
+
+```bash
+npx wrangler login
+npx wrangler secret put PAYSTACK_SECRET_KEY
+npx wrangler secret put PAYSTACK_PUBLIC_KEY
+npx wrangler deploy
+```
+
+Set the deployed Worker URL in the `borderp45-payments-api` meta tag in `index.html`. Configure the exact Worker URL as the Paystack webhook, and set `/webhook` as the webhook path.

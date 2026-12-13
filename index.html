@@ -12,6 +12,7 @@
 <meta property="og:description" content="Simple ordering and secure Paystack checkout with card or Google Pay.">
 <meta property="og:url" content="https://borderp45ke.github.io/">
 <link rel="canonical" href="https://borderp45ke.github.io/">
+<meta name="borderp45-payments-api" content="">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -145,9 +146,8 @@ footer.site a{color:var(--navy)}
   </div>
 </div>
 
-<script src="https://js.paystack.co/v2/inline.js"></script>
 <script>
-var PK = "pk_test_9212f8d6e9cf315355c8ee248527fd017ea8a93b";
+var PAYMENTS_API = document.querySelector('meta[name="borderp45-payments-api"]').content.trim();
 var MERCHANT_ID = "BCR2DN6D6LMJRJYK";
 var RATE = 129;
 var items = [
@@ -184,18 +184,21 @@ function pay(){
   if(busy) return;
   var email = document.getElementById("email").value.trim();
   if(email.indexOf("@") < 1){ showErr("Enter a valid email address so we can send your receipt."); return; }
+  if(!PAYMENTS_API){ showErr("Secure checkout is being configured. Please email support@borderp45.com."); return; }
   clearErr();
-  var t = usdTotal();
-  var amount = currency === "USD" ? Math.round(t * 100) : Math.round(t * RATE * 100);
   busy = true; var btn = document.getElementById("payBtn"); btn.textContent = "Opening secure checkout..."; btn.disabled = true;
-  var pop = new PaystackPop();
-  pop.checkout({
-    key: PK, email: email, amount: amount, currency: currency,
-    channels: ["card","google_pay"],
-    metadata: { merchant_id: MERCHANT_ID, cart: cart },
-    onSuccess: function(res){ done(res.reference); },
-    onCancel: function(){ busy = false; btn.textContent = "Pay with Google Pay / Card"; render(); }
-  }).catch(function(err){ busy = false; btn.textContent = "Pay with Google Pay / Card"; render(); showErr("We could not open checkout. Please try again, or email support@borderp45.com."); });
+  fetch(PAYMENTS_API.replace(/\/$/, "") + "/initialize", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({email:email,currency:currency,cart:cart,merchant_id:MERCHANT_ID})
+  }).then(function(r){ return r.json().then(function(data){ if(!r.ok) throw new Error(data.error || "Checkout could not be opened."); return data; }); })
+    .then(function(data){
+      if(!data.authorization_url) throw new Error("Checkout could not be opened.");
+      window.location.assign(data.authorization_url);
+    }).catch(function(err){
+      busy = false; btn.textContent = "Pay with Google Pay / Card"; render();
+      showErr(err.message || "We could not open checkout. Please try again, or email support@borderp45.com.");
+    });
 }
 function done(ref){
   busy = false;

@@ -1,0 +1,7 @@
+name = "borderp45-payments"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-13"
+
+[vars]
+ALLOWED_ORIGIN = "https://borderp45ke.github.io"
+CALLBACK_URL = "https://borderp45ke.github.io/?payment=complete"
