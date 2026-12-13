@@ -108,6 +108,7 @@ export default {
           amount,
           currency,
           callback_url: env.CALLBACK_URL,
+          channels: ["card", "google_pay"],
           metadata: {
             merchant_id: body.merchant_id,
             cart: normalizedCart,

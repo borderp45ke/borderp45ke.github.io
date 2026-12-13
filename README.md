@@ -21,7 +21,7 @@ BorderP45 is a Kenya-based digital storefront and support platform operated by M
 
 ## Payments
 
-Checkout is designed for a Cloudflare Worker in `worker/src/index.js`. The browser never receives the Paystack secret key and cannot choose the final amount.
+Checkout is designed for a Cloudflare Worker in `worker/src/index.js`. The browser never receives the Paystack secret key and cannot choose the final amount. Paystack checkout is limited to card payments and Google Pay.
 
 Configure the Worker:
 
