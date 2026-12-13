@@ -4,11 +4,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Support - BorderP45</title>
 <meta name="description" content="BorderP45 - shop everyday goods with secure Google Pay and card checkout.">
-<link rel="stylesheet" href="/assets/site.css">
+<style>:root{--navy:#0B2E5B;--navy-2:#123d73;--gold:#D4A017;--ink:#101828;--muted:#5b6777;--line:#e4e8ee;--bg:#f6f8fb;--ok:#0a7d33;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--navy);text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(11,46,91,.18)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.bar{display:flex;align-items:center;gap:14px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px;color:#fff}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#f0c14b);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:13px}
+nav.main{margin-left:auto;display:flex;gap:18px;font-size:14px}
+nav.main a{color:#dce6f4}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;padding:34px 0 40px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,34px);line-height:1.15}
+.hero p{margin:0;color:#c9d8ec;max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 11px;font-size:12.5px;color:#eaf1fb}
+main{padding:26px 0 60px}
+.grid{display:grid;grid-template-columns:1.4fr .9fr;gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}nav.main{display:none}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h2{margin:0 0 4px;font-size:18px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.product{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.product:last-child{border-bottom:0}
+.thumb{width:64px;height:64px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(135deg,#e9eef7,#f7f9fc);border:1px solid var(--line);font-weight:800;color:var(--navy);font-size:18px}
+.product h3{margin:0 0 2px;font-size:15.5px}
+.product .desc{margin:0;color:var(--muted);font-size:13px}
+.price{margin-left:auto;text-align:right}
+.price b{display:block;font-size:15px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid transparent;padding:11px 16px;font-weight:650}
+button:active{transform:scale(.99)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--navy);border-color:var(--navy)}
+.btn-sm{padding:8px 12px;font-size:13.5px;border-radius:9px}
+button[disabled]{opacity:.5;cursor:not-allowed}
+.qty{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:3px}
+.qty button{padding:4px 10px;background:#fff;border:0;color:var(--navy);font-size:16px;line-height:1}
+.qty span{min-width:18px;text-align:center;font-size:14px}
+.line{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.line.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:17px;font-weight:800}
+.cur{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.cur button{border:0;background:#fff;padding:7px 12px;font-size:13px;color:var(--muted)}
+.cur button.active{background:var(--navy);color:#fff}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input[type=email]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+input[type=email]:focus{outline:2px solid #bcd0ea;border-color:var(--navy)}
+.steps{display:flex;gap:6px;margin:0 0 14px;font-size:12px;color:var(--muted)}
+.step{flex:1;padding:7px 8px;border-radius:8px;background:#f1f4f9;text-align:center}
+.step.on{background:var(--navy);color:#fff}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.trust span{font-size:12px;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px}
+.okbox{text-align:center;padding:8px 4px}
+.okbox .tick{width:54px;height:54px;border-radius:50%;background:#e6f6ec;color:var(--ok);display:grid;place-items:center;font-size:26px;margin:0 auto 10px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f4f9;padding:2px 6px;border-radius:6px;font-size:13px}
+.hide{display:none!important}
+footer.site{border-top:1px solid var(--line);background:#fff;padding:26px 0 40px;font-size:13px;color:var(--muted)}
+footer.site .cols{display:flex;flex-wrap:wrap;gap:26px;justify-content:space-between}
+footer.site b{color:var(--ink)}
+footer.site a{color:var(--navy)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.doc{max-width:760px}
+.doc h1{font-size:26px;margin:0 0 6px}
+.doc h2{font-size:17px;margin:22px 0 6px}
+.doc p,.doc li{font-size:14.5px;color:#2b3442}
+.alert{background:#fff4f4;border:1px solid #f3c9c9;color:#8a1f1f;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}</style>
 </head><body>
 <header class="site"><div class="wrap bar">
-  <a class="brand" href="/"><span class="mark">B45</span>BorderP45</a>
-  <nav class="main"><a href="/">Shop</a><a href="/support.html">Support</a><a href="/refunds.html">Refunds</a><a href="/terms.html">Terms</a></nav>
+  <a class="brand" href="index.html"><span class="mark">B45</span>BorderP45</a>
+  <nav class="main"><a href="index.html">Shop</a><a href="support.html">Support</a><a href="refunds.html">Refunds</a><a href="terms.html">Terms</a></nav>
 </div></header>
 <main><div class="wrap doc">
 <h1>Customer support</h1>
@@ -20,9 +86,9 @@ Phone / WhatsApp: <a href="tel:+254745146867">+254 745 146867</a> (Mon-Sat, 9:00
 Post: BorderP45, Ukwala, Ugenya, Siaya 40607, Kenya</p>
 <h2>Before you write</h2>
 <ul>
-<li>Have your order reference ready - it is in your receipt email and starts with a Paystack reference.</li>
+<li>Have your order reference ready - it is in your receipt email.</li>
 <li>For a damaged or wrong item, include a photo so we can resolve it in one reply.</li>
-<li>Refunds are handled under our <a href="/refunds.html">refund policy</a>.</li>
+<li>Refunds are handled under our <a href="refunds.html">refund policy</a>.</li>
 </ul>
 <h2>Payment questions</h2>
 <p>Payments are processed by Paystack. BorderP45 never sees or stores your card number. If a card is declined, your bank may be blocking the transaction - try Google Pay or another card, and contact us if it keeps failing.</p>
@@ -30,7 +96,7 @@ Post: BorderP45, Ukwala, Ugenya, Siaya 40607, Kenya</p>
 <footer class="site"><div class="wrap">
   <div class="cols">
     <div><b>BorderP45</b><br>Ukwala, Ugenya, Siaya 40607, Kenya<br>Business phone: <a href="tel:+254745146867">+254 745 146867</a><br>Support: <a href="mailto:support@borderp45.com">support@borderp45.com</a></div>
-    <div><b>Help</b><br><a href="/support.html">Contact support</a><br><a href="/refunds.html">Returns &amp; refunds</a><br><a href="/privacy.html">Privacy policy</a><br><a href="/terms.html">Terms of service</a></div>
+    <div><b>Help</b><br><a href="support.html">Contact support</a><br><a href="refunds.html">Returns &amp; refunds</a><br><a href="privacy.html">Privacy policy</a><br><a href="terms.html">Terms of service</a></div>
     <div><b>Payments</b><br>Google Pay &amp; card via Paystack<br>Prices in KES and USD<br>Secure HTTPS checkout</div>
   </div>
   <p class="note">&copy; 2026 BorderP45. Operated by Michael Otieno Mahulo. Google Pay is a trademark of Google LLC. Paystack is a trademark of Paystack Payments Limited.</p>
