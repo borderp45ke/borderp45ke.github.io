@@ -58,13 +58,13 @@ export default {
     if (url.pathname === "/health") {
       return json({
         status: "ok",
-        payments: env.PAYSTACK_SECRET_KEY && env.PAYSTACK_PUBLIC_KEY ? "configured" : "unconfigured"
+        payments: env.PAYSTACK_SECRET_KEY ? "configured" : "unconfigured"
       }, 200, origin);
     }
 
     if (url.pathname === "/initialize" && request.method === "POST") {
-      if (!env.PAYSTACK_SECRET_KEY || !env.PAYSTACK_PUBLIC_KEY) {
-        return json({ error: "Paystack keys are not configured." }, 503, origin);
+      if (!env.PAYSTACK_SECRET_KEY) {
+        return json({ error: "Paystack secret key is not configured." }, 503, origin);
       }
 
       let body;
@@ -125,8 +125,7 @@ export default {
 
       return json({
         authorization_url: result.data.authorization_url,
-        reference: result.data.reference,
-        public_key: env.PAYSTACK_PUBLIC_KEY
+        reference: result.data.reference
       }, 200, origin);
     }
 
@@ -146,6 +145,28 @@ export default {
       if (!verify.ok || !result.status || result.data.status !== "success") {
         return json({ status: "failed", paid: false }, 200, origin);
       }
+
+      const currency = result.data.currency === "USD" ? "USD" : "KES";
+      const metadataCart = result.data.metadata?.cart;
+      let usdTotal = 0;
+      let validCart = metadataCart && typeof metadataCart === "object";
+      if (validCart) {
+        for (const [id, quantityValue] of Object.entries(metadataCart)) {
+          const quantity = Number(quantityValue);
+          if (!CATALOG[id] || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+            validCart = false;
+            break;
+          }
+          usdTotal += CATALOG[id].usd * quantity;
+        }
+      }
+      const expectedAmount = currency === "USD"
+        ? Math.round(usdTotal * 100)
+        : Math.round(usdTotal * USD_TO_KES * 100);
+      if (!validCart || !usdTotal || result.data.amount !== expectedAmount) {
+        return json({ status: "failed", paid: false, reason: "Amount mismatch" }, 200, origin);
+      }
+
       return json({
         status: "success",
         paid: true,

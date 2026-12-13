@@ -208,8 +208,29 @@ function done(ref){
   document.getElementById("success").className = "wrap";
   window.scrollTo(0, 0);
 }
+async function verifyCallback(){
+  var params = new URLSearchParams(window.location.search);
+  var reference = params.get("reference") || params.get("trxref");
+  if(params.get("payment") !== "complete" || !reference || !PAYMENTS_API) return;
+  var heading = document.querySelector("#success h2");
+  document.getElementById("success").className = "wrap";
+  heading.textContent = "Verifying your payment...";
+  try{
+    var response = await fetch(PAYMENTS_API.replace(/\/$/, "") + "/verify?reference=" + encodeURIComponent(reference));
+    var result = await response.json();
+    if(!response.ok) throw new Error(result.error || "Payment verification failed.");
+    if(!result.paid) throw new Error("This payment was not successful.");
+    done(result.reference);
+    document.querySelector("#success h2").textContent = "Payment successful";
+  }catch(error){
+    heading.textContent = "Payment verification failed";
+    document.getElementById("ref").textContent = reference;
+    document.querySelector("#success .sub").textContent = error.message + " Check your payment status with BorderP45 support.";
+  }
+}
 document.getElementById("email").addEventListener("input", clearErr);
 render();
+verifyCallback();
 </script>
 <footer class="site"><div class="wrap">
   <div class="cols">

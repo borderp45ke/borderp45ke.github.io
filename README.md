@@ -28,7 +28,6 @@ Configure the Worker:
 ```bash
 npx wrangler login
 npx wrangler secret put PAYSTACK_SECRET_KEY
-npx wrangler secret put PAYSTACK_PUBLIC_KEY
 npx wrangler deploy
 ```
 
