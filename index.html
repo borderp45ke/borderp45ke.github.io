@@ -1,106 +1,128 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BorderP45 - Secure checkout</title>
+<meta name="description" content="BorderP45 - shop everyday goods with secure Google Pay and card checkout.">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<header class="site"><div class="wrap bar">
+  <a class="brand" href="/"><span class="mark">B45</span>BorderP45</a>
+  <nav class="main"><a href="/">Shop</a><a href="/support.html">Support</a><a href="/refunds.html">Refunds</a><a href="/terms.html">Terms</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+  <h1>Everyday goods, delivered across Kenya.</h1>
+  <p>Order in a few taps and pay with Google Pay or card. Prices in KES or USD, no account needed.</p>
+  <div class="chips"><span class="chip">Google Pay</span><span class="chip">Visa &amp; Mastercard</span><span class="chip">Nationwide delivery</span><span class="chip">14-day returns</span></div>
+</div></section>
+<main><div class="wrap grid">
+  <section class="card" aria-labelledby="shop-h">
+    <h2 id="shop-h">Choose your items</h2>
+    <p class="sub">Sample catalogue - replace with your own products and prices.</p>
+    <div id="products"></div>
+  </section>
+
+  <aside class="card" aria-labelledby="order-h">
+    <div class="steps"><div class="step on" id="s1">1 Order</div><div class="step" id="s2">2 Payment</div><div class="step" id="s3">3 Done</div></div>
+    <h2 id="order-h">Your order</h2>
+    <div id="cartLines"><p class="sub">Nothing added yet.</p></div>
+    <div class="line"><span>Subtotal</span><span id="sub">-</span></div>
+    <div class="line"><span>Delivery</span><span>Free</span></div>
+    <div class="line total"><span>Total</span><span id="tot">-</span></div>
+    <label for="email">Email for your receipt</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+      <span class="sub" style="margin:0">Currency</span>
+      <span class="cur"><button type="button" id="curKES" class="active" onclick="setCur('KES')">KES</button><button type="button" id="curUSD" onclick="setCur('USD')">USD</button></span>
+    </div>
+    <div style="margin-top:16px">
+      <button id="payBtn" class="btn-primary" style="width:100%" disabled onclick="pay()">Pay with Google Pay / Card</button>
+    </div>
+    <div id="err" class="alert hide"></div>
+    <div class="trust"><span>Secured by Paystack</span><span>PCI-DSS Level 1</span><span>No card details stored</span></div>
+    <p class="note">By paying you accept our <a href="/terms.html">terms</a>, <a href="/refunds.html">refund policy</a> and <a href="/privacy.html">privacy policy</a>.</p>
+  </aside>
+</div></main>
+
+<div id="success" class="wrap hide" style="padding-bottom:40px">
+  <div class="card okbox">
+    <div class="tick">&#10003;</div>
+    <h2>Payment successful</h2>
+    <p class="sub">Thank you. Your reference is <span class="mono" id="ref">-</span></p>
+    <p class="sub">A receipt has been emailed to you. Questions? Email <a href="mailto:support@borderp45.com">support@borderp45.com</a>.</p>
+    <button class="btn-ghost" onclick="location.reload()">Start a new order</button>
+  </div>
+</div>
+
 <script src="https://js.paystack.co/v2/inline.js"></script>
-<style>
-body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f5f6f8;color:#111}
-header{background:#0B2E5B;color:#fff;padding:16px 20px;font-weight:700;letter-spacing:.5px}
-main{max-width:520px;margin:0 auto;padding:20px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
-.item:last-child{border-bottom:0}
-button{background:#0B2E5B;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45}
-button.alt{background:#fff;color:#0B2E5B;border:1px solid #0B2E5B}
-input{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;box-sizing:border-box}
-.row{display:flex;justify-content:space-between;margin:6px 0}
-.total{font-size:20px;font-weight:700}
-.muted{color:#666;font-size:13px}
-.hide{display:none}
-.ok{color:#0a7d33;font-weight:700}
-</style></head><body>
-<header>BorderP45</header>
-<main>
-<section id="step1" class="card"><h2>Choose an item</h2><div id="list"></div></section>
-
-<section id="step2" class="card hide"><h2>Your order</h2><div id="cart"></div>
-<div class="row"><span>Subtotal</span><span id="sub"></span></div>
-<div class="row"><span>Delivery</span><span>Free</span></div>
-<div class="row total"><span>Total</span><span id="tot"></span></div>
-<p class="muted">Currency</p>
-<div style="display:flex;gap:8px;margin-bottom:14px">
-<button class="alt" onclick="setCur('KES')">KES</button>
-<button class="alt" onclick="setCur('USD')">USD</button></div>
-<p class="muted">Email for your receipt</p>
-<input id="email" type="email" placeholder="you@example.com">
-<div style="margin-top:14px"><button id="toPay" onclick="goPay()">Continue to payment</button></div>
-</section>
-
-<section id="step3" class="card hide"><h2>Payment method</h2>
-<p class="muted">Total to pay: <b id="payTot"></b></p>
-<div style="display:flex;flex-direction:column;gap:10px">
-<button onclick="pay()">Google Pay / Card</button>
-<button class="alt" onclick="back()">Back to order</button></div>
-<p class="muted">Google Pay appears in the card section of Paystack Checkout on supported devices.</p>
-</section>
-
-<section id="step4" class="card hide"><h2 class="ok">Payment successful</h2>
-<p>Thank you. Your reference is <b id="ref"></b>.</p>
-<p class="muted">A receipt has been emailed to you.</p></section>
-</main>
 <script>
-const PK = "pk_test_9212f8d6e9cf315355c8ee248527fd017ea8a93b";
-const MERCHANT_ID = "BCR2DN6D6LMJRJYK";
-const RATE = 129;
-const items = [
- {id:"s1",name:"Signature kit",usd:59},
- {id:"s2",name:"Everyday pack",usd:24},
- {id:"s3",name:"Starter set",usd:12}
+var PK = "pk_test_9212f8d6e9cf315355c8ee248527fd017ea8a93b";
+var MERCHANT_ID = "BCR2DN6D6LMJRJYK";
+var RATE = 129;
+var items = [
+ {id:"s1",name:"Signature kit",desc:"Complete set for everyday use",usd:59},
+ {id:"s2",name:"Everyday pack",desc:"Restock of the essentials",usd:24},
+ {id:"s3",name:"Starter set",desc:"The simple way to begin",usd:12}
 ];
-let cart = {}; let currency = "KES";
-function money(usd){return currency==="USD" ? "$"+usd.toFixed(2) : "KSh "+Math.round(usd*RATE).toLocaleString();}
-function add(id){cart[id]=(cart[id]||0)+1;render();}
+var cart = {}; var currency = "KES"; var busy = false;
+function money(usd){ return currency === "USD" ? "$" + usd.toFixed(2) : "KSh " + Math.round(usd * RATE).toLocaleString(); }
+function usdTotal(){ var t = 0; for (var k in cart){ for (var i=0;i<items.length;i++){ if(items[i].id===k){ t += items[i].usd * cart[k]; } } } return t; }
+function add(id){ cart[id] = (cart[id]||0) + 1; render(); }
+function dec(id){ if(!cart[id]) return; cart[id]--; if(cart[id]<=0) delete cart[id]; render(); }
+function setCur(c){ currency = c; document.getElementById("curKES").className = c==="KES"?"active":""; document.getElementById("curUSD").className = c==="USD"?"active":""; render(); }
 function render(){
- document.getElementById("list").innerHTML = items.map(function(i){
-  return "<div class=item><span>"+i.name+"<br><span class=muted>"+money(i.usd)+"</span></span><button onclick=\"add('"+i.id+"')\">Add</button></div>";
- }).join("");
- const ids=Object.keys(cart); let usd=0;
- document.getElementById("cart").innerHTML = ids.length ? ids.map(function(id){
-  const it=items.filter(function(x){return x.id===id;})[0]; const q=cart[id]; usd+=it.usd*q;
-  return "<div class=item><span>"+it.name+" x"+q+"</span><span>"+money(it.usd*q)+"</span></div>";
- }).join("") : "<p class=muted>Your cart is empty.</p>";
- window._usd = usd;
- document.getElementById("sub").textContent = money(usd);
- document.getElementById("tot").textContent = money(usd);
- document.getElementById("toPay").disabled = ids.length===0;
- document.getElementById("step2").classList.toggle("hide", ids.length===0);
+  document.getElementById("products").innerHTML = items.map(function(it){
+    return '<div class="product"><div class="thumb">' + it.name.charAt(0) + '</div><div><h3>' + it.name + '</h3><p class="desc">' + it.desc + '</p></div><div class="price"><b>' + money(it.usd) + '</b><button class="btn-ghost btn-sm" style="margin-top:6px" onclick="add(\'' + it.id + '\')">Add</button></div></div>';
+  }).join("");
+  var keys = Object.keys(cart); var t = usdTotal();
+  if(!keys.length){
+    document.getElementById("cartLines").innerHTML = '<p class="sub">Nothing added yet.</p>';
+  } else {
+    document.getElementById("cartLines").innerHTML = keys.map(function(k){
+      var it = items.filter(function(x){return x.id===k;})[0];
+      return '<div class="product" style="padding:9px 0"><div><h3 style="font-size:14px">' + it.name + '</h3><span class="sub" style="margin:0">' + money(it.usd * cart[k]) + '</span></div><div class="price"><span class="qty"><button type="button" aria-label="Remove one" onclick="dec(\'' + k + '\')">&minus;</button><span>' + cart[k] + '</span><button type="button" aria-label="Add one" onclick="add(\'' + k + '\')">+</button></span></div></div>';
+    }).join("");
+  }
+  document.getElementById("sub").textContent = keys.length ? money(t) : "-";
+  document.getElementById("tot").textContent = keys.length ? money(t) : "-";
+  document.getElementById("payBtn").disabled = keys.length === 0 || busy;
 }
-function setCur(c){currency=c;render();}
-function goPay(){
- if(document.getElementById("email").value.indexOf("@")<0){alert("Enter your email for the receipt.");return;}
- document.getElementById("payTot").textContent = money(window._usd);
- document.getElementById("step3").classList.remove("hide");
+function showErr(m){ var e = document.getElementById("err"); e.textContent = m; e.className = "alert"; }
+function clearErr(){ document.getElementById("err").className = "alert hide"; }
+function pay(){
+  if(busy) return;
+  var email = document.getElementById("email").value.trim();
+  if(email.indexOf("@") < 1){ showErr("Enter a valid email address so we can send your receipt."); return; }
+  clearErr();
+  var t = usdTotal();
+  var amount = currency === "USD" ? Math.round(t * 100) : Math.round(t * RATE * 100);
+  busy = true; document.getElementById("payBtn").textContent = "Opening secure checkout..."; document.getElementById("payBtn").disabled = true;
+  var pop = new PaystackPop();
+  pop.checkout({
+    key: PK, email: email, amount: amount, currency: currency,
+    channels: ["card","google_pay"],
+    metadata: { merchant_id: MERCHANT_ID, cart: cart },
+    onSuccess: function(res){ done(res.reference); },
+    onCancel: function(){ busy = false; document.getElementById("payBtn").textContent = "Pay with Google Pay / Card"; render(); }
+  }).catch(function(err){ busy = false; document.getElementById("payBtn").textContent = "Pay with Google Pay / Card"; render(); showErr("We could not open checkout. Please try again, or email support@borderp45.com."); });
 }
-function back(){document.getElementById("step3").classList.add("hide");}
-async function pay(){
- const amount = currency==="USD" ? Math.round(window._usd*100) : Math.round(window._usd*RATE*100);
- const pop = new PaystackPop();
- await pop.checkout({
-  key: PK,
-  email: document.getElementById("email").value,
-  amount: amount,
-  currency: currency,
-  channels: ["card","google_pay"],
-  metadata: {merchant_id: MERCHANT_ID, cart: cart},
-  onSuccess: function(t){
-   document.getElementById("ref").textContent = t.reference;
-   document.getElementById("step3").classList.add("hide");
-   document.getElementById("step2").classList.add("hide");
-   document.getElementById("step4").classList.remove("hide"); window.scrollTo(0,0);
-  },
-  onCancel: function(){}
- });
+function done(ref){
+  busy = false;
+  document.getElementById("ref").textContent = ref;
+  document.getElementById("s2").className = "step on";
+  document.getElementById("s3").className = "step on";
+  document.getElementById("success").className = "wrap";
+  window.scrollTo(0, 0);
 }
+document.getElementById("email").addEventListener("input", clearErr);
 render();
-</script></body></html>
+</script>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><b>BorderP45</b><br>Ukwala, Ugenya, Siaya 40607, Kenya<br>Business phone: <a href="tel:+254745146867">+254 745 146867</a><br>Support: <a href="mailto:support@borderp45.com">support@borderp45.com</a></div>
+    <div><b>Help</b><br><a href="/support.html">Contact support</a><br><a href="/refunds.html">Returns &amp; refunds</a><br><a href="/privacy.html">Privacy policy</a><br><a href="/terms.html">Terms of service</a></div>
+    <div><b>Payments</b><br>Google Pay &amp; card via Paystack<br>Prices in KES and USD<br>Secure HTTPS checkout</div>
+  </div>
+  <p class="note">&copy; 2026 BorderP45. Operated by Michael Otieno Mahulo. Google Pay is a trademark of Google LLC. Paystack is a trademark of Paystack Payments Limited.</p>
+</div></footer>
+</body></html>
